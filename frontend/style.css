@@ -1,5 +1,4 @@
-/* Theme: Deep Blue (#0f4c81) and White (#ffffff) */
-
+/* Deep Blue (#0f4c81) and White (#ffffff) workspace palette */
 :root {
     --primary-blue: #0f4c81;
     --primary-light: rgba(15, 76, 129, 0.05);
@@ -82,12 +81,15 @@ body {
     margin-bottom: 15px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    min-height: 26px;
 }
 
-/* Updated for perfect zooming without cutoff */
+/* Flex container whose alignment switches in JS when zoomed past 100% */
 .image-container {
     display: flex;
-    flex-direction: column; /* Switches axes so JS can control centering vs top-left */
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
     overflow: auto;
     position: relative;
     flex: 1;
@@ -98,7 +100,6 @@ body {
     min-height: 0;
 }
 
-/* Styled to match the professional look */
 #placeholderText {
     font-size: 18px;
     font-weight: 600;
@@ -114,13 +115,11 @@ body {
     object-fit: contain;
 }
 
-/* Moved to Header - absolute positioning removed */
 .zoom-controls {
     display: flex;
     gap: 5px;
 }
 
-/* Text Areas */
 textarea {
     flex: 1;
     border: 1px solid var(--primary-border);
@@ -141,10 +140,9 @@ textarea:focus {
 }
 
 textarea[readonly] {
-    opacity: 0.8;
+    opacity: 0.85;
 }
 
-/* Unified Large Font for Text and Braille */
 #textInput,
 #brailleOutput {
     font-size: 24px;
@@ -189,6 +187,7 @@ button:disabled {
     color: var(--white);
     border: 1px solid var(--primary-blue);
 }
+
 .solid-btn:hover:not(:disabled) {
     background-color: var(--white);
     color: var(--primary-blue);
@@ -200,6 +199,7 @@ button:disabled {
     border: 1px solid var(--primary-blue);
     flex: 1;
 }
+
 .outline-btn:hover:not(:disabled) {
     background-color: var(--primary-blue);
     color: var(--white);
@@ -267,6 +267,7 @@ audio {
     color: var(--primary-blue);
     font-weight: bold;
 }
+
 #regNumberInput:focus {
     outline: none;
     border-color: var(--primary-blue);
@@ -284,7 +285,6 @@ audio {
     }
 }
 
-/* Shared styling for header action buttons (Zoom & Edit) */
 .header-btn,
 .zoom-controls button {
     background: var(--primary-light);
@@ -301,13 +301,11 @@ audio {
     transition: all 0.2s ease;
 }
 
-/* Specific width for zoom icons */
 .zoom-controls button {
     padding: 0;
     width: 30px;
 }
 
-/* Specific padding for text buttons like 'Enable Editing' */
 .header-btn {
     padding: 0 10px;
 }

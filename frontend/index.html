@@ -8,23 +8,20 @@
     </head>
     <body>
         <div class="dashboard">
-            <!-- Top Navigation Bar -->
             <header class="top-bar">
                 <h1><b>TELUGU OCR WORKSPACE</b></h1>
                 <div class="top-actions">
-                    <button class="outline-btn" onclick="resetWorkspace()">Reset Workspace</button>
-                    <button class="outline-btn" id="generatePackageBtn" onclick="generateFullPackage()">
+                    <button type="button" class="outline-btn" onclick="resetWorkspace()">Reset Workspace</button>
+                    <button type="button" class="outline-btn" id="generatePackageBtn" onclick="generateFullPackage()">
                         Generate Package
                     </button>
-                    <button class="solid-btn" onclick="openRegModal()">Download Package (3 Files)</button>
+                    <button type="button" class="solid-btn" onclick="openRegModal()">Download Package (3 Files)</button>
                 </div>
             </header>
 
-            <!-- Main 3-Column Workspace -->
-            <div class="workspace">
-                <!-- COLUMN 1: Source & Processing -->
-                <div class="panel">
-                    <!-- Header now contains the Zoom Controls -->
+            <main class="workspace">
+                <!-- Column 1: Image Source & OCR -->
+                <section class="panel">
                     <div class="panel-header">
                         <span>1. Document Source</span>
 
@@ -37,38 +34,47 @@
 
                     <div class="image-container" id="imageContainer">
                         <span id="placeholderText">No Image Selected</span>
-                        <img id="previewImg" src="" style="display: none" />
+                        <img id="previewImg" src="" alt="Selected document" style="display: none" />
                     </div>
 
                     <div class="controls-container">
                         <input
                             type="file"
                             id="imageInput"
-                            accept="image/*, application/pdf"
+                            accept="image/*"
                             onchange="handleFileSelect()"
                             style="display: none" />
 
                         <div class="action-row">
-                            <button class="outline-btn" onclick="document.getElementById('imageInput').click()">
+                            <button
+                                type="button"
+                                class="outline-btn"
+                                onclick="document.getElementById('imageInput').click()">
                                 Choose File
                             </button>
-                            <button class="outline-btn" id="captureWebcamBtn" onclick="captureLiveImage()">
+                            <button
+                                type="button"
+                                class="outline-btn"
+                                id="captureWebcamBtn"
+                                onclick="captureLiveImage()">
                                 Capture Live
                             </button>
                         </div>
 
-                        <button class="solid-btn full-width" id="extractBtn" onclick="extractText()">
+                        <button type="button" class="solid-btn full-width" id="extractBtn" onclick="extractText()">
                             Extract Text
                         </button>
-                        <div id="extractLoading" class="status-text" style="display: none">Processing document...</div>
+                        <div id="extractLoading" class="status-text" style="display: none">Processing image...</div>
                     </div>
-                </div>
+                </section>
 
-                <!-- COLUMN 2: Text & Audio -->
-                <div class="panel">
+                <!-- Column 2: Extracted Text & Audio -->
+                <section class="panel">
                     <div class="panel-header">
                         <span>2. Extracted Text</span>
-                        <button class="header-btn" id="editToggleBtn" onclick="toggleEditMode()">Enable Editing</button>
+                        <button type="button" class="header-btn" id="editToggleBtn" onclick="toggleEditMode()">
+                            Enable Editing
+                        </button>
                     </div>
 
                     <textarea
@@ -78,10 +84,18 @@
 
                     <div class="controls-container">
                         <div class="action-row">
-                            <button class="solid-btn full-width" id="generateBtn" onclick="generateSpeech()">
+                            <button
+                                type="button"
+                                class="solid-btn full-width"
+                                id="generateBtn"
+                                onclick="generateSpeech()">
                                 Generate Audio
                             </button>
-                            <button class="solid-btn full-width" id="brailleBtn" onclick="generateBraille()">
+                            <button
+                                type="button"
+                                class="solid-btn full-width"
+                                id="brailleBtn"
+                                onclick="generateBraille()">
                                 Generate Braille
                             </button>
                         </div>
@@ -89,11 +103,13 @@
                         <div id="audioLoading" class="status-text" style="display: none">Generating Audio...</div>
                         <audio id="audioPlayer" controls style="display: none"></audio>
                     </div>
-                </div>
+                </section>
 
-                <!-- COLUMN 3: Braille Output -->
-                <div class="panel">
-                    <div class="panel-header">3. Braille Output</div>
+                <!-- Column 3: Braille Output -->
+                <section class="panel">
+                    <div class="panel-header">
+                        <span>3. Braille Output</span>
+                    </div>
 
                     <textarea
                         id="brailleOutput"
@@ -101,23 +117,31 @@
                         readonly></textarea>
 
                     <div class="controls-container">
-                        <button class="outline-btn full-width" id="downloadBrfBtn" onclick="downloadBRF()">
+                        <button
+                            type="button"
+                            class="outline-btn full-width"
+                            id="downloadBrfBtn"
+                            onclick="downloadBRF()">
                             Print .BRF File
                         </button>
                     </div>
-                </div>
-            </div>
+                </section>
+            </main>
         </div>
 
         <!-- Registration Modal -->
-        <div id="regModal" class="modal">
+        <div id="regModal" class="modal" onclick="handleModalBackdropClick(event)">
             <div class="modal-content">
                 <div class="modal-header">
                     <h3>Enter Registration Info</h3>
                     <span class="close-modal" onclick="closeRegModal()">✕</span>
                 </div>
-                <input type="text" id="regNumberInput" placeholder="UOH Registration Number..." />
-                <button class="solid-btn full-width" id="saveFilesBtn" onclick="saveAllFiles()">
+                <input
+                    type="text"
+                    id="regNumberInput"
+                    placeholder="UOH Registration Number..."
+                    onkeydown="handleRegInputKeydown(event)" />
+                <button type="button" class="solid-btn full-width" id="saveFilesBtn" onclick="saveAllFiles()">
                     Save Files to Library
                 </button>
             </div>
