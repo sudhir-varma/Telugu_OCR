@@ -2,8 +2,8 @@
 
 A full-stack accessibility workspace that digitizes printed and camera-captured Telugu documents into editable digital text, natural Telugu speech (`te-IN`), and tactile Bharati Braille (`.brf`), with local archiving organized by student registration number.
 
-**Authors:** Yalalla Sudhir & Sowden Ramu
-**Project Supervisor:** Dr. Chakravarthy Bhagvati  
+**Authors:** Yalalla Sudhir & Sowden Ramu\
+**Project Supervisor:** Dr. Chakravarthy Bhagvati\
 **Institution:** School of Computer and Information Sciences, University of Hyderabad
 
 ---
