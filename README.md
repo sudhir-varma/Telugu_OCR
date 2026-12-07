@@ -25,19 +25,18 @@ A full-stack accessibility workspace that digitizes printed and camera-captured 
 ```text
 Telugu OCR Main/
 ├── backend/
-│   ├── main.py              # FastAPI server for OCR, webcam capture, TTS, Braille, and saving
-│   ├── braille.csv          # Telugu to Bharati Braille character mapping table
+│   ├── main.py
+│   ├── braille.csv
 │   ├── requirements.txt     # Python dependencies
-│   ├── .env                 # Local API keys (ignored by Git)
-│   └── .env.example         # Environment variable template
+│   ├── .env                 # API keys
 ├── frontend/
-│   ├── index.html           # 3-column workspace UI
-│   ├── style.css            # Deep-blue and white theme styles
-│   └── script.js            # State management, API helpers, zoom controls, and exports
-├── images/                  # Local test images (ignored by Git)
-├── Telugu_OCR_Library/      # Local student output archives (ignored by Git)
-├── .gitignore               # Git ignore rules
-└── README.md                # Project documentation
+│   ├── index.html
+│   ├── style.css
+│   └── script.js
+├── images/                  # Local test images
+├── Telugu_OCR_Library/      # Local student output archives
+├── .gitignore
+└── README.md
 ```
 
 ---
@@ -53,9 +52,10 @@ cd "Telugu OCR Main"
 
 ### 2. Create Local Folders (Ignored by Git)
 
-Because `images/` and `Telugu_OCR_Library/` are excluded from Git tracking, create the output archive folder locally before saving packages:
+Because `images/` and `Telugu_OCR_Library/` are excluded from Git tracking, create the respective folders:
 
 ```bash
+mkdir images
 mkdir Telugu_OCR_Library
 ```
 
@@ -67,12 +67,6 @@ pip install -r requirements.txt
 ```
 
 ### 4. Configure Environment Variables
-
-Copy `.env.example` to `.env` inside the `backend/` folder and add your Sarvam AI API key:
-
-```bash
-cp .env.example .env
-```
 
 Update `backend/.env`:
 
