@@ -1,86 +1,106 @@
-# Telugu OCR, TTS & Braille Converter
+# Building Applications Around Telugu OCR System
 
-A full-stack web application that allows users to extract Telugu text from documents or live camera feeds, convert that text into audible speech, and translate it into standard Bharati Braille format for accessibility.
+A full-stack accessibility workspace that digitizes printed and camera-captured Telugu documents into editable digital text, natural Telugu speech (`te-IN`), and tactile Bharati Braille (`.brf`), with local archiving organized by student registration number.
 
-Powered by **FastAPI**, **OpenCV**, and **Sarvam AI**.
+**Authors:** Yalalla Sudhir & Sowden Ramu
+**Project Supervisor:** Dr. Chakravarthy Bhagvati  
+**Institution:** School of Computer and Information Sciences, University of Hyderabad
 
-## 🚀 Features
+---
 
-- **Document Digitization (OCR):** Upload image/PDF files or use your webcam to capture live images. Extracts Telugu text using Sarvam AI's Document Digitization API.
-- **Live Camera Feed:** Integrated OpenCV webcam capture that opens instantly and stays on top of other windows for easy capturing.
-- **Text-to-Speech (TTS):** Converts extracted or manually typed Telugu text into high-quality audio using Sarvam AI's TTS models. Plays directly in the browser.
-- **Braille Translation:** Instantly converts Telugu text into Unicode Bharati Braille format.
-- **BRF Export:** Download the translated Braille text as a `.brf` (Braille Ready Format) file, compatible with standard Braille printers and embossers.
-- **Side-by-Side UI:** Clean, responsive frontend that lets you view your uploaded document right next to the extracted text.
+## Features
 
-## 🛠️ Technology Stack
+- **Image OCR:** Upload image files (`JPG`, `PNG`, `WEBP`, `BMP`, `TIFF`) to extract Telugu text using Sarvam AI's Document Digitization API.
+- **Live Camera Capture:** Opens an always-on-top OpenCV webcam window (`ENTER` to capture, `ESC` to cancel).
+- **Zoomable Document Viewer:** Inspect documents from `50%` to `400%` zoom with smooth scrolling across large images without edge clipping.
+- **Inline Text Editing:** Toggle **Enable Editing** in the center panel to refine extracted Telugu text before generating audio or Braille.
+- **Text-to-Speech (TTS):** Converts Telugu text into spoken `te-IN` MP3 audio via Sarvam AI with inline playback.
+- **Bharati Braille & BRF Export:** Maps Telugu Unicode characters to Bharati Braille using `backend/braille.csv` and downloads embosser-ready `.brf` files.
+- **One-Click Pipeline & Local Archiving:** Run OCR, Audio, and Braille generation together via **Generate Package**, then save date-stamped `.txt`, `.brf`, and `.mp3` files under `Telugu_OCR_Library/<REG_NUMBER>/`.
 
-- **Backend:** Python, FastAPI, Uvicorn, OpenCV (`cv2`), Requests, Pydantic
-- **Frontend:** HTML5, CSS3, Vanilla JavaScript (Fetch API)
-- **AI Provider:** Sarvam AI Python SDK
+---
 
-## 📁 Project Structure
+## Project Structure
 
 ```text
-Telugu_OCR/
-│
+Telugu OCR Main/
 ├── backend/
-│   ├── main.py              # FastAPI application & OpenCV logic
-│   ├── braille.csv          # Telugu to Bharati Braille mapping
+│   ├── main.py              # FastAPI server for OCR, webcam capture, TTS, Braille, and saving
+│   ├── braille.csv          # Telugu to Bharati Braille character mapping table
 │   ├── requirements.txt     # Python dependencies
-│   └── .env                 # API Keys (Create this file)
-│
+│   ├── .env                 # Local API keys (ignored by Git)
+│   └── .env.example         # Environment variable template
 ├── frontend/
-│   ├── index.html           # Main UI structure
-│   ├── style.css            # Styling and layout
-│   └── script.js            # Frontend logic and API integration
-│
+│   ├── index.html           # 3-column workspace UI
+│   ├── style.css            # Deep-blue and white theme styles
+│   └── script.js            # State management, API helpers, zoom controls, and exports
+├── images/                  # Local test images (ignored by Git)
+├── Telugu_OCR_Library/      # Local student output archives (ignored by Git)
+├── .gitignore               # Git ignore rules
 └── README.md                # Project documentation
 ```
 
-## ⚙️ Setup and Installation
+---
 
-### 1. Backend Setup
+## Setup & Installation
 
-Navigate to the backend folder and install the required Python dependencies:
+### 1. Clone the Repository
 
 ```bash
-cd Telugu_OCR/backend
+git clone <your-repository-url>
+cd "Telugu OCR Main"
+```
+
+### 2. Create Local Folders (Ignored by Git)
+
+Because `images/` and `Telugu_OCR_Library/` are excluded from Git tracking, create the output archive folder locally before saving packages:
+
+```bash
+mkdir Telugu_OCR_Library
+```
+
+### 3. Install Backend Dependencies
+
+```bash
+cd backend
 pip install -r requirements.txt
 ```
 
-Create a `.env` file inside the `backend/` folder and add your Sarvam AI API key:
+### 4. Configure Environment Variables
 
-```env
-SARVAM_API_KEY=your_actual_api_key_here
+Copy `.env.example` to `.env` inside the `backend/` folder and add your Sarvam AI API key:
+
+```bash
+cp .env.example .env
 ```
 
-### 2. Run the Backend Server
+Update `backend/.env`:
 
-Start the FastAPI server using Uvicorn. It will run locally on port 8000.
+```env
+SARVAM_API_KEY="your_sarvam_api_key_here"
+# Optional custom archive path (defaults to ../Telugu_OCR_Library):
+# TELUGU_OCR_LIBRARY_PATH="D:\Projects\Telugu OCR\Telugu_OCR_Library"
+```
+
+### 5. Start the Backend Server
 
 ```bash
 uvicorn main:app --reload
 ```
 
-_Note: The backend must be running for the frontend to work._
+The FastAPI server runs at `http://127.0.0.1:8000`
 
-### 3. Run the Frontend
+### 6. Launch the Frontend
 
-Simply open your file explorer, navigate to the `Telugu_OCR/frontend/` folder, and double-click `index.html` to open it in your preferred web browser. No frontend build tools are required!
+Open `frontend/index.html` directly in your web browser.
 
-## 💡 How to Use
+---
 
-1. **Input an Image:**
-    - Click **"Choose a File"** to upload a document from your computer.
-    - OR click **"Capture live IMG"** to open your webcam. A window will pop up (staying on top of your browser). Press the **ENTER** key to take a picture, or **ESC** to cancel.
-2. **Extract Text:** Click **"Upload & Extract Text"**. The app will process the image and display the Telugu text in the text box.
-3. **Edit:** You can manually type or edit the text inside the text box at any time.
-4. **Listen:** Click **"Generate Audio"** to hear the text read aloud.
-5. **Convert to Braille:** Click **"Generate Braille"** to see the dot patterns.
-6. **Download:** Click **"Download .BRF File"** to save the Braille output for embossing.
+## Usage Workflow
 
-## ⚠️ Notes
-
-- Allow camera permissions if prompted by your operating system for the OpenCV capture to work.
-- Ensure you have a valid active subscription/API key from Sarvam AI for the OCR and TTS features.
+1. **Load Image:** Click **Choose File** to upload a Telugu image or **Capture Live** to take a snapshot via webcam.
+2. **Digitize:** Click **Extract Text** (or **Generate Package** in the top bar to run OCR, Audio, and Braille in one click).
+3. **Review & Edit:** Click **Enable Editing** if you need to correct any characters before generating audio or Braille.
+4. **Export or Archive:**
+    - Click **Print .BRF File** to download the Braille file immediately.
+    - Click **Download Package (3 Files)** and enter a registration number (e.g., `25MCMC23`) to save `.txt`, `.brf`, and `.mp3` files into `Telugu_OCR_Library/<REG_NUMBER>/`.
