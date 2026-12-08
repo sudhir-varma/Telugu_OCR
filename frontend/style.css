@@ -1,0 +1,317 @@
+/* Deep Blue (#0f4c81) and White (#ffffff) workspace palette */
+:root {
+    --primary-blue: #0f4c81;
+    --primary-light: rgba(15, 76, 129, 0.05);
+    --primary-border: rgba(15, 76, 129, 0.2);
+    --white: #ffffff;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--primary-light);
+    color: var(--primary-blue);
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.dashboard {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--white);
+    padding: 0 20px;
+    height: 60px;
+    border-bottom: 2px solid var(--primary-blue);
+    flex-shrink: 0;
+}
+
+.top-bar h1 {
+    font-size: 20px;
+    margin: 0;
+    font-weight: 600;
+}
+
+.top-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.top-actions button {
+    white-space: nowrap;
+    flex: none;
+}
+
+.workspace {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    flex: 1;
+    min-height: 0;
+}
+
+.panel {
+    background-color: var(--white);
+    border: 1px solid var(--primary-border);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 15px;
+    box-shadow: 0 2px 5px rgba(15, 76, 129, 0.05);
+    min-height: 0;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: bold;
+    border-bottom: 1px solid var(--primary-border);
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    min-height: 26px;
+}
+
+/* Flex container whose alignment switches in JS when zoomed past 100% */
+.image-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: auto;
+    position: relative;
+    flex: 1;
+    border: 1px solid var(--primary-border);
+    border-radius: 4px;
+    background-color: var(--primary-light);
+    margin-bottom: 15px;
+    min-height: 0;
+}
+
+#placeholderText {
+    font-size: 18px;
+    font-weight: 600;
+    color: rgba(15, 76, 129, 0.6);
+    text-transform: capitalize;
+    letter-spacing: normal;
+}
+
+#previewImg {
+    transition: width 0.2s ease;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.zoom-controls {
+    display: flex;
+    gap: 5px;
+}
+
+textarea {
+    flex: 1;
+    border: 1px solid var(--primary-border);
+    border-radius: 4px;
+    background-color: var(--primary-light);
+    margin-bottom: 15px;
+    min-height: 0;
+    padding: 15px;
+    resize: none;
+    color: var(--primary-blue);
+    overflow-y: auto;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: var(--primary-blue);
+    background-color: var(--white);
+}
+
+textarea[readonly] {
+    opacity: 0.85;
+}
+
+#textInput,
+#brailleOutput {
+    font-size: 24px;
+    font-family: inherit;
+    line-height: 1.6;
+}
+
+.controls-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.action-row {
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 15px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.full-width {
+    width: 100%;
+}
+
+.solid-btn {
+    background-color: var(--primary-blue);
+    color: var(--white);
+    border: 1px solid var(--primary-blue);
+}
+
+.solid-btn:hover:not(:disabled) {
+    background-color: var(--white);
+    color: var(--primary-blue);
+}
+
+.outline-btn {
+    background-color: var(--white);
+    color: var(--primary-blue);
+    border: 1px solid var(--primary-blue);
+    flex: 1;
+}
+
+.outline-btn:hover:not(:disabled) {
+    background-color: var(--primary-blue);
+    color: var(--white);
+}
+
+.status-text {
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+    animation: pulse 1.5s infinite;
+}
+
+audio {
+    width: 100%;
+    height: 35px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(15, 76, 129, 0.6);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background-color: var(--white);
+    padding: 25px;
+    border-radius: 8px;
+    width: 320px;
+    border: 2px solid var(--primary-blue);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.close-modal {
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+#regNumberInput {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 20px;
+    border: 1px solid var(--primary-border);
+    border-radius: 4px;
+    box-sizing: border-box;
+    text-transform: uppercase;
+    color: var(--primary-blue);
+    font-weight: bold;
+}
+
+#regNumberInput:focus {
+    outline: none;
+    border-color: var(--primary-blue);
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 0.6;
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0.6;
+    }
+}
+
+.header-btn,
+.zoom-controls button {
+    background: var(--primary-light);
+    color: var(--primary-blue);
+    border: 1px solid var(--primary-border);
+    font-size: 12px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.zoom-controls button {
+    padding: 0;
+    width: 30px;
+}
+
+.header-btn {
+    padding: 0 10px;
+}
+
+.header-btn:hover,
+.zoom-controls button:hover {
+    background: var(--primary-blue);
+    color: var(--white);
+}

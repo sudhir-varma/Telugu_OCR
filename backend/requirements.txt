@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+sarvamai
+python-dotenv
+pydantic
+python-multipart
+requests
+opencv-python

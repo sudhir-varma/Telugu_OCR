@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="te">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Telugu OCR Workspace</title>
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <div class="dashboard">
+            <header class="top-bar">
+                <h1><b>TELUGU OCR WORKSPACE</b></h1>
+                <div class="top-actions">
+                    <button type="button" class="outline-btn" onclick="resetWorkspace()">Reset Workspace</button>
+                    <button type="button" class="outline-btn" id="generatePackageBtn" onclick="generateFullPackage()">
+                        Generate Package
+                    </button>
+                    <button type="button" class="solid-btn" onclick="openRegModal()">Download Package (3 Files)</button>
+                </div>
+            </header>
+
+            <main class="workspace">
+                <!-- Column 1: Image Source & OCR -->
+                <section class="panel">
+                    <div class="panel-header">
+                        <span>1. Document Source</span>
+
+                        <div class="zoom-controls" id="zoomControls" style="display: none">
+                            <button type="button" onclick="zoomImage(25)" title="Zoom In">➕</button>
+                            <button type="button" onclick="zoomImage(-25)" title="Zoom Out">➖</button>
+                            <button type="button" onclick="resetZoom()" title="Reset Zoom">🔄</button>
+                        </div>
+                    </div>
+
+                    <div class="image-container" id="imageContainer">
+                        <span id="placeholderText">No Image Selected</span>
+                        <img id="previewImg" src="" alt="Selected document" style="display: none" />
+                    </div>
+
+                    <div class="controls-container">
+                        <input
+                            type="file"
+                            id="imageInput"
+                            accept="image/*"
+                            onchange="handleFileSelect()"
+                            style="display: none" />
+
+                        <div class="action-row">
+                            <button
+                                type="button"
+                                class="outline-btn"
+                                onclick="document.getElementById('imageInput').click()">
+                                Choose File
+                            </button>
+                            <button
+                                type="button"
+                                class="outline-btn"
+                                id="captureWebcamBtn"
+                                onclick="captureLiveImage()">
+                                Capture Live
+                            </button>
+                        </div>
+
+                        <button type="button" class="solid-btn full-width" id="extractBtn" onclick="extractText()">
+                            Extract Text
+                        </button>
+                        <div id="extractLoading" class="status-text" style="display: none">Processing image...</div>
+                    </div>
+                </section>
+
+                <!-- Column 2: Extracted Text & Audio -->
+                <section class="panel">
+                    <div class="panel-header">
+                        <span>2. Extracted Text</span>
+                        <button type="button" class="header-btn" id="editToggleBtn" onclick="toggleEditMode()">
+                            Enable Editing
+                        </button>
+                    </div>
+
+                    <textarea
+                        id="textInput"
+                        placeholder="Extracted Telugu text will appear here..."
+                        readonly></textarea>
+
+                    <div class="controls-container">
+                        <div class="action-row">
+                            <button
+                                type="button"
+                                class="solid-btn full-width"
+                                id="generateBtn"
+                                onclick="generateSpeech()">
+                                Generate Audio
+                            </button>
+                            <button
+                                type="button"
+                                class="solid-btn full-width"
+                                id="brailleBtn"
+                                onclick="generateBraille()">
+                                Generate Braille
+                            </button>
+                        </div>
+
+                        <div id="audioLoading" class="status-text" style="display: none">Generating Audio...</div>
+                        <audio id="audioPlayer" controls style="display: none"></audio>
+                    </div>
+                </section>
+
+                <!-- Column 3: Braille Output -->
+                <section class="panel">
+                    <div class="panel-header">
+                        <span>3. Braille Output</span>
+                    </div>
+
+                    <textarea
+                        id="brailleOutput"
+                        placeholder="Braille translation will appear here..."
+                        readonly></textarea>
+
+                    <div class="controls-container">
+                        <button
+                            type="button"
+                            class="outline-btn full-width"
+                            id="downloadBrfBtn"
+                            onclick="downloadBRF()">
+                            Print .BRF File
+                        </button>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Registration Modal for 'Saving Files to Library' -->
+        <div id="regModal" class="modal" onclick="handleModalBackdropClick(event)">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Enter Registration Info</h3>
+                    <span class="close-modal" onclick="closeRegModal()">✕</span>
+                </div>
+                <input
+                    type="text"
+                    id="regNumberInput"
+                    placeholder="UOH Registration Number..."
+                    onkeydown="handleRegInputKeydown(event)" />
+                <button type="button" class="solid-btn full-width" id="saveFilesBtn" onclick="saveAllFiles()">
+                    Save Files to Library
+                </button>
+            </div>
+        </div>
+
+        <script src="script.js"></script>
+    </body>
+</html>
