@@ -59,9 +59,13 @@ def text_to_braille(text: str) -> str:
 
 
 def resolve_library_dir() -> Path:
-    """Return the archive directory from the environment or use the project default."""
+    """Return the library directory and create it if it does not exist."""
     custom_path = os.getenv("TELUGU_OCR_LIBRARY_PATH", "").strip()
-    return Path(custom_path) if custom_path else DEFAULT_LIBRARY_DIR 
+    library_path = Path(custom_path) if custom_path else DEFAULT_LIBRARY_DIR
+
+    library_path.mkdir(parents=True, exist_ok=True)
+
+    return library_path
 
 
 def get_unique_filepath(directory: Path, base_name: str, extension: str) -> Path:
@@ -269,13 +273,9 @@ async def save_local_files(
             }
 
         library_path = resolve_library_dir()
-        if not library_path.exists():
-            return {
-                "success": False,
-                "error": f"Root library folder not found. Create it first at:\n\n{library_path}",
-            }
 
         reg_folder = library_path / cleaned_reg
+        reg_folder.mkdir(parents=True, exist_ok=True)
         reg_folder.mkdir(parents=True, exist_ok=True)
 
         date_stamp = datetime.now().strftime("%d-%m-%Y")
