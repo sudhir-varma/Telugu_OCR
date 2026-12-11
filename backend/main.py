@@ -16,7 +16,7 @@ DEFAULT_LIBRARY_DIR = BASE_DIR.parent / "Telugu_OCR_Library"
 
 SARVAM_DIGITISE_URL = "https://api.sarvam.ai/doc-ai/v1/job/digitise"
 SARVAM_JOB_URL = "https://api.sarvam.ai/doc-ai/v1/job"
-ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
+ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
 REG_NUMBER_PATTERN = re.compile(r"^[A-Z0-9]+$")
 
 api_key = os.getenv("SARVAM_API_KEY")
@@ -33,7 +33,7 @@ client = SarvamAI(api_subscription_key=api_key)
 
 app = FastAPI(title="Telugu OCR, TTS & Braille API")
 
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
 class TTSRequest(BaseModel):
@@ -47,13 +47,13 @@ class BrailleRequest(BaseModel):
     text: str
 
 
+# Convert Telugu Unicode text to Bharati Braille using the CSV mapping.
 def text_to_braille(text: str) -> str:
-    # Convert Telugu Unicode text to Bharati Braille using the CSV mapping.
     return "".join(TELUGU_TO_BRAILLE.get(char, char) for char in text)
 
 
+# Return the library directory and create it if it does not exist.
 def resolve_library_dir() -> Path:
-    # Return the library directory and create it if it does not exist.
     custom_path = os.getenv("TELUGU_OCR_LIBRARY_PATH", "").strip()
     library_path = Path(custom_path) if custom_path else DEFAULT_LIBRARY_DIR
 
@@ -62,8 +62,8 @@ def resolve_library_dir() -> Path:
     return library_path
 
 
+# Create a non-conflicting filename by adding (1), (2), etc. when needed.
 def get_unique_filepath(directory: Path, base_name: str, extension: str) -> Path:
-    # Create a non-conflicting filename by adding (1), (2), etc. when needed.
     candidate = directory / f"{base_name}{extension}"
     counter = 1
 
@@ -74,13 +74,13 @@ def get_unique_filepath(directory: Path, base_name: str, extension: str) -> Path
     return candidate
 
 
+# Check whether an uploaded file is an image supported by the OCR workflow.
 def is_supported_image(filename: str, content_type: str) -> bool:
-    # Check whether an uploaded file is an image supported by the OCR workflow.
     return content_type.startswith("image/") or Path(filename).suffix.lower() in ALLOWED_IMAGE_EXTENSIONS
 
 
+# Recursively collect every string stored under a 'text' key in Sarvam's response.
 def extract_text_nodes(payload) -> list[str]:
-    # Recursively collect every string stored under a 'text' key in Sarvam's response.
     if isinstance(payload, dict):
         text_value = payload.get("text")
         if isinstance(text_value, str):
@@ -100,8 +100,8 @@ def extract_text_nodes(payload) -> list[str]:
     return []
 
 
+# Submit an OCR job, wait for completion, and return the extracted Telugu text.
 def run_sarvam_ocr(file_bytes: bytes, filename: str, content_type: str) -> str:
-    # Submit an OCR job, wait for completion, and return the extracted Telugu text.
     headers = {"api-subscription-key": api_key}
     files = {"file": (filename, file_bytes, content_type)}
     data = {"language": "te-IN"}
@@ -139,16 +139,16 @@ def run_sarvam_ocr(file_bytes: bytes, filename: str, content_type: str) -> str:
     return "\n".join(extract_text_nodes(response.json())).strip()
 
 
+# Return a simple response used to verify that the backend is running.
 @app.get("/health")
 async def health_check():
-    # Return a simple response used to verify that the backend is running.
     return {"status": "ok"}
 
 
+# Open the webcam and return a JPEG captured when the user presses Enter.
 @app.get("/capture-image")
 async def capture_image():
-    # Open the webcam and return a JPEG captured when the user presses Enter.
-    cap = cv2.VideoCapture(0, cv2.CAP_DSHOW)
+    cap = cv2.VideoCapture(0, cv2.CAP_DSHOW)  # Direct Show
     if not cap.isOpened():
         cap = cv2.VideoCapture(0)
 
@@ -189,9 +189,9 @@ async def capture_image():
     return Response(content=buffer.tobytes(), media_type="image/jpeg")
 
 
+# Convert Telugu text to MP3 audio using Sarvam AI's TTS service.
 @app.post("/generate-audio")
 async def generate_audio(request: TTSRequest):
-    # Convert Telugu text to MP3 audio using Sarvam AI's TTS service.
     if not request.text.strip():
         raise HTTPException(status_code=400, detail="Text cannot be empty.")
 
@@ -212,18 +212,18 @@ async def generate_audio(request: TTSRequest):
         raise HTTPException(status_code=500, detail=str(exc))
 
 
+# Convert the supplied Telugu text into Bharati Braille.
 @app.post("/convert-braille")
 async def convert_braille(request: BrailleRequest):
-    # Convert the supplied Telugu text into Bharati Braille.
     try:
         return {"braille": text_to_braille(request.text)}
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
 
 
+# Validate an uploaded image, run OCR, and return text plus Braille.
 @app.post("/extract-text")
 async def extract_text(file: UploadFile = File(...)):
-    # Validate an uploaded image, run OCR, and return text plus Braille.
     try:
         filename = (file.filename or "document.jpg").strip()
         mime_type = file.content_type or "image/jpeg"
@@ -231,7 +231,7 @@ async def extract_text(file: UploadFile = File(...)):
         if not is_supported_image(filename, mime_type):
             raise HTTPException(
                 status_code=400,
-                detail="Only image files (JPG, PNG, WEBP, BMP, TIFF) are supported.",
+                detail="Only image files (JPG, JPEG, PNG) are supported.",
             )
 
         file_bytes = await file.read()
@@ -249,9 +249,9 @@ async def extract_text(file: UploadFile = File(...)):
         raise HTTPException(status_code=500, detail=str(exc))
 
 
+# Save OCR text, Braille, and TTS audio under the student's registration folder.
 @app.post("/save-local-files")
 async def save_local_files(reg_number: str = Form(...), text_content: str = Form(...), braille_content: str = Form(...), audio_file: UploadFile = File(...)):
-    # Save OCR text, Braille, and TTS audio under the student's registration folder.
     try:
         cleaned_reg = reg_number.strip().upper()
 

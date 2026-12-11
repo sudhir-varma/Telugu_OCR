@@ -164,7 +164,7 @@ function handleFileSelect() {
     if (!selectedFile) return;
 
     if (!selectedFile.type.startsWith("image/")) {
-        alert("Please select an image file (JPG, PNG, WEBP, BMP, or TIFF).");
+        alert("Please select an image file (JPG, JPEG, PNG).");
         fileInput.value = "";
         return;
     }
