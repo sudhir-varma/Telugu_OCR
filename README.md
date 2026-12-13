@@ -1,240 +1,370 @@
 # Telugu OCR Workspace
 
-A full-stack accessibility application for converting printed or camera-captured Telugu documents into:
+**Telugu OCR Workspace** is a full-stack accessibility application for extracting text from Telugu documents and images, including handwritten Telugu, and converting the extracted content into editable text, Telugu speech, and Bharati Braille.
 
-- Editable Telugu Unicode text
-- Natural Telugu speech (`te-IN`) in MP3 format
-- Bharati Braille (`.brf`) output
-- Locally archived text, Braille, and audio files
-
-The application uses **FastAPI + Sarvam AI** on the backend and **HTML, CSS, and JavaScript** on the frontend.
-
-## Project Information
-
-**Authors:** Yalalla Sudhir & Sowden Ramu  
-**Project Supervisor:** Dr. Chakravarthy Bhagvati  
-**Institution:** School of Computer and Information Sciences, University of Hyderabad
-
----
+The project uses a **FastAPI backend** and a **HTML/CSS/JavaScript frontend**. OCR is performed through **Sarvam AI Document AI**, webcam capture is handled with **OpenCV**, PDF rendering and document creation use **PyMuPDF**, and Telugu-to-Braille conversion uses a local CSV mapping.
 
 ## Features
 
-### Telugu OCR
-Upload a Telugu document image and extract Telugu text using Sarvam AI's Document Digitization API.
-
-Supported image formats:
-
-- JPG / JPEG
-- PNG
-- WEBP
-- BMP
-- TIFF
-
-### Live Camera Capture
-Capture a document directly from the system webcam through OpenCV.
-
-- Press **Enter** to capture
-- Press **Esc** to cancel
-
-### Document Viewer
-Preview the selected or captured document with zoom controls from **50% to 400%**.
-
-### Text Editing
-OCR results can be edited before generating audio or Braille.
-
-### Telugu Text-to-Speech
-Convert the current Telugu text into MP3 audio using Sarvam AI's TTS service.
-
-### Bharati Braille
-Convert Telugu Unicode characters into Bharati Braille using the mapping stored in `backend/braille.csv`.
-
-### Package Generation
-The **Generate Package** button runs:
-
-1. OCR
-2. Text-to-Speech
-3. Braille conversion
-
-### Local Archive
-Save the generated files under:
-
-```text
-Telugu_OCR_Library/
-└── <REGISTRATION_NUMBER>/
-    ├── Telugu_Text_DD-MM-YYYY.txt
-    ├── Telugu_Braille_DD-MM-YYYY.brf
-    └── Telugu_TTS_DD-MM-YYYY.mp3
-```
-
-If a file with the same name already exists, the application automatically creates a numbered filename such as `(1)`, `(2)`, and so on.
-
----
+- OCR for **Telugu, English alphabets, numbers (0-9), symbols, and mathematical symbols**
+- Recognition of **printed, handwritten, and mixed-content documents** through Sarvam AI
+- Filtering of unrelated visual descriptions, objects, people, captions, and other non-document content from OCR output
+- Image OCR for:
+  - JPG
+  - JPEG
+  - PNG
+  - WEBP
+- PDF document preview and per-page OCR
+- Multi-page PDF capture through a webcam
+- Live webcam capture using OpenCV
+- Editable OCR text
+- Telugu text-to-speech using Sarvam AI
+- Telugu-to-Bharati Braille conversion
+- `.brf` Braille download
+- Local archival of:
+  - OCR text (`.txt`)
+  - Braille (`.brf`)
+  - TTS audio (`.mp3`)
+  - Captured PDF (`.pdf`, when applicable)
+- PDF page navigation
+- Image/document zoom controls
+- Temporary PDF cleanup
+- Registration-number based document storage
+- Automatic unique filenames to avoid overwriting existing files
+- CORS-enabled frontend/backend communication
 
 ## Technology Stack
-
-### Backend
-
-- Python
-- FastAPI
-- Sarvam AI
-- OpenCV
-- Requests
-- Pydantic
-- Python Dotenv
 
 ### Frontend
 
 - HTML5
 - CSS3
 - JavaScript
-- Fetch API
+- Browser Fetch API
+- HTML audio player
 
-### Data
+### Backend
 
-- `backend/braille.csv` for Telugu-to-Bharati-Braille mapping
+- Python
+- FastAPI
+- Uvicorn
+- Pydantic
+- Requests
+- OpenCV
+- PyMuPDF
+- NumPy
+- python-multipart
+- python-dotenv
+- Sarvam AI Python SDK
 
----
+### External Services
+
+- **Sarvam AI Document AI** for OCR
+- **Sarvam AI Text-to-Speech** for audio generation
+
+### Local Data
+
+- `braille.csv` stores the Telugu-to-Bharati-Braille character mapping.
+- `Telugu_OCR_Library` stores generated files by registration number.
 
 ## Project Structure
 
 ```text
-Telugu_OCR-main/
+Telugu_OCR/
 ├── backend/
-│   ├── main.py
+│   ├── .env
+│   ├── .env.example
 │   ├── braille.csv
-│   ├── requirements.txt
-│   └── .env.example
+│   ├── main.py
+│   └── requirements.txt
 │
 ├── frontend/
 │   ├── index.html
 │   ├── script.js
 │   └── style.css
 │
-├── .gitignore
 └── README.md
 ```
 
-The following folders are created locally when needed and are intentionally ignored by Git:
+> The ZIP archive contains the `backend` and `frontend` source files. `README.md` is generated from the latest codebase.
+
+## OCR Workflow
+
+The OCR pipeline is designed to accept both printed and handwritten Telugu.
 
 ```text
-images/
-Telugu_OCR_Library/
+Image / PDF / Webcam
+        |
+        v
+   FastAPI Backend
+        |
+        v
+ Sarvam AI Document AI
+        |
+        v
+ Structured OCR Response
+        |
+        v
+ documents -> pages -> blocks
+        |
+        v
+ Remove non-text visual blocks
+        |
+        v
+ Keep allowed characters
+        |
+        +-----------------------------+
+        |                             |
+        v                             v
+   OCR Text                     Braille Conversion
+        |                             |
+        v                             v
+   Text-to-Speech                  .brf
 ```
 
----
+For images, the backend sends the source image to Sarvam AI with Telugu language and mixed-content OCR settings. The response is processed block-by-block rather than collecting every arbitrary `text` field from the response.
 
-## Requirements
+### Allowed OCR Content
 
-Before running the project, install:
+The application is intended to retain:
 
-- Python 3.10 or later
-- A webcam for the live-capture feature
-- A Sarvam AI API key
-- A modern web browser
+- Telugu Unicode characters
+- English uppercase and lowercase letters
+- ASCII digits `0-9`
+- Whitespace
+- Common punctuation and symbols
+- Common currency symbols
+- Common mathematical operators and symbols
 
----
+Examples:
+
+```text
+తెలుగు
+Telugu OCR
+Sudhir 123
+A + B = C
+x ≥ 10
+50%
+₹500
+```
+
+Visual descriptions such as descriptions of people, photographs, objects, backgrounds, charts, diagrams, captions, and similar non-document content are filtered out where identified by the OCR response.
+
+## Handwritten Telugu
+
+The OCR request is configured for mixed document content so that the same workflow can handle:
+
+- Printed Telugu
+- Handwritten Telugu
+- Mixed printed and handwritten content
+
+The application does not aggressively sharpen or alter the source image before sending it to Sarvam AI. This avoids damaging thin handwritten Telugu strokes and vowel marks.
+
+## PDF Workflow
+
+The application supports two PDF-related workflows.
+
+### Upload PDF
+
+1. Select a PDF.
+2. The backend renders its pages into JPEG previews.
+3. The frontend displays the pages.
+4. OCR processes the pages individually.
+5. Extracted text and Braille are maintained per page.
+6. The frontend combines the results for editing, speech, and download.
+
+### Webcam PDF Capture
+
+The webcam capture flow allows multiple pages to be captured sequentially.
+
+```text
+ENTER  -> Capture current page
+SPACE  -> Finish PDF
+ESC    -> Cancel
+```
+
+Captured frames are assembled into a PDF using PyMuPDF.
+
+## Backend API
+
+The current backend exposes these endpoints:
+
+| Method | Endpoint |
+|---|---|
+| `GET` | `/health` |
+| `GET` | `/capture-image` |
+| `GET` | `/temp-pdf/{temp_pdf_id}` |
+| `DELETE` | `/temp-pdf/{temp_pdf_id}` |
+| `POST` | `/cleanup-temp-pdf/{temp_pdf_id}` |
+| `POST` | `/preview-pdf` |
+| `POST` | `/generate-audio` |
+| `POST` | `/convert-braille` |
+| `POST` | `/extract-text` |
+| `POST` | `/save-local-files` |
+
+### Main API Responsibilities
+
+#### `/extract-text`
+
+Accepts an image or PDF and performs OCR.
+
+For a PDF, pages are rendered and processed individually.
+
+#### `/generate-audio`
+
+Generates speech from the current text using Sarvam AI Text-to-Speech.
+
+Default settings in the current code:
+
+```text
+Language: te-IN
+Speaker: shubh_enhi_ads
+Model: bulbul:v4-flash
+```
+
+#### `/convert-braille`
+
+Converts the supplied text using the local Telugu-to-Bharati-Braille mapping.
+
+#### `/save-local-files`
+
+Stores the generated text, Braille, audio, and optionally the captured PDF under the registration number.
+
+#### `/capture-image`
+
+Opens the OpenCV webcam capture window and captures multiple pages for PDF creation.
+
+#### `/preview-pdf`
+
+Renders an uploaded PDF into preview images and creates a temporary PDF identifier.
+
+#### `/temp-pdf/{temp_pdf_id}`
+
+Provides access to a temporary captured PDF.
+
+#### `/cleanup-temp-pdf/{temp_pdf_id}`
+
+Removes a temporary PDF after it is no longer required.
+
+#### `/health`
+
+Returns the backend health status.
+
+## Local Storage
+
+When files are saved, the backend creates a library directory beside `backend`.
+
+```text
+Telugu_OCR/
+├── backend/
+├── frontend/
+└── Telugu_OCR_Library/
+    └── REGISTRATION_NUMBER/
+        ├── Telugu_Text_DD-MM-YYYY.txt
+        ├── Telugu_Braille_DD-MM-YYYY.brf
+        ├── Telugu_TTS_DD-MM-YYYY.mp3
+        └── Telugu_Document_DD-MM-YYYY.pdf
+```
+
+The PDF is included only when the workflow has a captured temporary PDF.
+
+If a file with the same name already exists, the backend automatically creates a unique name:
+
+```text
+Telugu_Text_13-12-2026.txt
+Telugu_Text_13-12-2026 (1).txt
+Telugu_Text_13-12-2026 (2).txt
+```
 
 ## Installation
 
-### 1. Clone the repository
+### 1. Clone or extract the project
 
-```bash
-git clone <your-github-repository-url>
-cd Telugu_OCR-main
-```
+Open a terminal in the project directory.
 
 ### 2. Create a virtual environment
 
-From the project root:
-
-```bash
-python -m venv .venv
-```
-
-Activate it on Windows:
+Windows:
 
 ```powershell
-.venv\Scripts\Activate.ps1
+python -m venv .venv
+.\.venv\Scripts\activate
 ```
 
-Activate it on Linux/macOS:
+Linux/macOS:
 
 ```bash
+python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Install backend dependencies
+### 3. Install dependencies
 
 ```bash
-cd backend
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
 ```
 
-### 4. Configure the Sarvam AI API key
+## Environment Configuration
 
-Create a file named:
+Create:
 
 ```text
 backend/.env
 ```
 
-Add:
+based on:
+
+```text
+backend/.env.example
+```
+
+Current example:
 
 ```env
 SARVAM_API_KEY=your_sarvam_api_key_here
 ```
 
-An optional custom archive location can also be configured:
+Replace the placeholder with your actual Sarvam AI API key.
 
-```env
-TELUGU_OCR_LIBRARY_PATH=D:\Path\To\Telugu_OCR_Library
-```
-
-`backend/.env` is ignored by Git, so your API key will not be committed to the repository.
-
----
+Do **not** commit `.env` or expose your API key publicly.
 
 ## Running the Backend
 
-From the `backend` directory:
+From the project root:
 
 ```bash
+uvicorn backend.main:app --reload
+```
+
+Alternatively, from inside `backend`:
+
+```bash
+cd backend
 uvicorn main:app --reload
 ```
 
-The API will be available at:
+The backend runs on:
 
 ```text
 http://127.0.0.1:8000
 ```
 
-You can verify that the backend is running by opening:
+Health check:
 
 ```text
 http://127.0.0.1:8000/health
 ```
 
-Expected response:
-
-```json
-{
-  "status": "ok"
-}
-```
-
----
-
 ## Running the Frontend
 
-Keep the backend running.
+The frontend is a static HTML/CSS/JavaScript application.
 
-Then open `frontend/index.html` in a modern browser.
+Open `frontend/index.html` using a local web server rather than relying on `file://` when possible.
 
-For a more reliable local development setup, you can also serve the frontend using Python.
-
-From the `frontend` directory:
+For example, with Python:
 
 ```bash
+cd frontend
 python -m http.server 5500
 ```
 
@@ -244,156 +374,262 @@ Then open:
 http://127.0.0.1:5500
 ```
 
-The frontend expects the backend at:
+The frontend communicates with:
 
-```text
-http://127.0.0.1:8000
+```javascript
+const API_BASE_URL = "http://127.0.0.1:8000";
 ```
 
-If you change the backend address or port, update `API_BASE_URL` at the top of:
+## Frontend Architecture
+
+The frontend uses a single JavaScript file:
 
 ```text
 frontend/script.js
 ```
 
----
+It contains the application logic for:
 
-## How to Use
+- API communication
+- Workspace state
+- File selection
+- PDF preview
+- Page navigation
+- Zoom
+- Webcam capture
+- OCR
+- Text editing
+- TTS generation
+- Braille generation
+- BRF download
+- Registration modal
+- Local file saving
+- Temporary PDF cleanup
 
-### 1. Select a document
-
-Use **Choose File** to select a Telugu document image.
-
-Or use **Capture Live** to open the webcam and capture a document.
-
-### 2. Extract Telugu text
-
-Click **Extract Text**.
-
-The image is sent to the FastAPI backend, which submits it to Sarvam AI for OCR.
-
-The extracted Telugu text appears in the center panel.
-
-### 3. Edit the OCR result
-
-Click **Enable Editing** to modify the extracted text.
-
-Click **Lock Text** when editing is complete.
-
-### 4. Generate audio
-
-Click **Generate Audio** to convert the current Telugu text into speech.
-
-The generated MP3 can be played directly in the browser.
-
-### 5. Generate Braille
-
-Click **Generate Braille** to convert the current Telugu text into Bharati Braille.
-
-The output can be downloaded as:
+Common request helpers are used to reduce repeated Fetch API code:
 
 ```text
-telugu_document.brf
+extractText()
+      |
+      v
+postForm()
+      |
+      v
+sendRequest()
+      |
+      v
+fetch()
+      |
+      v
+FastAPI endpoint
 ```
 
-### 6. Generate everything at once
+## Backend Architecture
 
-Click **Generate Package** to run OCR, TTS, and Braille generation together.
+The backend logic is centralized in:
 
-### 7. Save the complete package
+```text
+backend/main.py
+```
 
-Click **Download Package (3 Files)**.
+Major responsibilities include:
 
-Enter the student's registration number.
+```text
+main.py
+├── FastAPI application
+├── CORS configuration
+├── Sarvam AI OCR
+├── Sarvam AI TTS
+├── OCR character filtering
+├── Non-text block filtering
+├── Braille conversion
+├── PDF rendering
+├── Webcam capture
+├── Temporary PDF management
+├── Local file storage
+└── API endpoints
+```
 
-The backend saves:
+## Braille Conversion
 
-- `.txt` - extracted/edited Telugu text
-- `.brf` - Bharati Braille
-- `.mp3` - Telugu speech
+The application loads:
 
-inside the student's local archive folder.
+```text
+backend/braille.csv
+```
 
----
+when the backend starts.
 
-## Backend API
+The mapping is converted into an in-memory dictionary and reused for Braille conversion.
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `GET` | `/health` | Check whether the backend is running |
-| `GET` | `/capture-image` | Capture an image from the webcam |
-| `POST` | `/extract-text` | Extract Telugu text from an image |
-| `POST` | `/generate-audio` | Generate Telugu speech |
-| `POST` | `/convert-braille` | Convert Telugu text to Braille |
-| `POST` | `/save-local-files` | Save text, Braille, and audio locally |
+Conceptually:
 
----
+```text
+Telugu OCR Text
+       |
+       v
+TELUGU_TO_BRAILLE mapping
+       |
+       v
+Bharati Braille text
+       |
+       v
+BRF download / local .brf file
+```
 
-## Security Notes
+Characters that are not present in the mapping are preserved by the conversion function.
 
-- Never commit `backend/.env` or expose your Sarvam API key.
-- Use `backend/.env.example` as the configuration template.
-- The current API enables CORS for all origins because this project is designed for local development.
-- For production deployment, restrict CORS to the actual frontend domain and add appropriate authentication and request limits.
+## Webcam Capture
 
----
+OpenCV is used for webcam capture.
+
+The Windows camera backend first attempts DirectShow:
+
+```python
+cv2.VideoCapture(0, cv2.CAP_DSHOW)
+```
+
+and falls back to OpenCV's default backend if DirectShow cannot open the camera.
+
+Captured frames are encoded as JPEG and assembled into a multi-page PDF.
+
+## Security and Validation
+
+The current code includes several validation mechanisms:
+
+- Sarvam API key is loaded from `.env`
+- Registration numbers are restricted to uppercase letters and digits
+- Temporary PDF IDs are validated before filesystem access
+- Temporary PDF paths are kept inside the dedicated temporary directory
+- Uploaded file extensions and MIME types are checked
+- Temporary PDFs are cleaned when they are no longer needed
+- API errors are returned through FastAPI HTTP errors
+- Generated files use unique filenames instead of overwriting existing files
+
+### Important Production Consideration
+
+The current CORS configuration allows requests from any origin:
+
+```python
+allow_origins=["*"]
+```
+
+This is convenient for local development. For production deployment, it should be restricted to the actual frontend origin.
+
+## Supported File Types
+
+### OCR Input
+
+```text
+JPG
+JPEG
+PNG
+WEBP
+PDF
+```
+
+### Generated Output
+
+```text
+TXT
+BRF
+MP3
+PDF
+```
 
 ## Troubleshooting
 
-### `SARVAM_API_KEY is missing`
-
-Make sure this file exists:
-
-```text
-backend/.env
-```
-
-and contains:
-
-```env
-SARVAM_API_KEY=your_sarvam_api_key_here
-```
-
-### Webcam does not open
+### Backend does not start
 
 Check that:
 
-- A webcam is connected and available.
-- No other application is currently using the camera.
-- The browser and operating system have camera permissions.
-- The backend is running on the same computer as the webcam.
+1. Python is installed.
+2. The virtual environment is activated.
+3. Dependencies are installed.
+4. `backend/.env` exists.
+5. `SARVAM_API_KEY` contains a valid API key.
 
-### Frontend cannot connect to the backend
+### OCR request fails
 
-Make sure the backend is running:
+Check:
 
-```bash
-uvicorn main:app --reload
-```
+- Internet connectivity
+- Sarvam API key
+- Uploaded file format
+- Sarvam API availability
+- Backend terminal error output
 
-Then verify:
+### Webcam does not open
+
+Check:
+
+- Windows camera permissions
+- Whether another application is using the webcam
+- Whether the correct camera is selected as device `0`
+
+The application first tries DirectShow and then the default OpenCV backend.
+
+### Frontend cannot communicate with backend
+
+Make sure the backend is running on:
 
 ```text
-http://127.0.0.1:8000/health
+http://127.0.0.1:8000
 ```
 
-Also check the `API_BASE_URL` value in `frontend/script.js`.
+and that the frontend `API_BASE_URL` matches the backend address.
 
-### Package files are not saved
-
-Make sure the archive root exists:
+## Typical Usage
 
 ```text
-Telugu_OCR_Library/
+1. Start FastAPI backend
+        |
+        v
+2. Open frontend
+        |
+        v
+3. Select image/PDF or capture pages using webcam
+        |
+        v
+4. Extract text
+        |
+        v
+5. Review/edit OCR result
+        |
+        +-------------------+
+        |                   |
+        v                   v
+   Generate Audio      Generate Braille
+        |                   |
+        +---------+---------+
+                  |
+                  v
+          Download / Save
+                  |
+                  v
+        Registration Folder
 ```
 
-By default it is created beside the `backend` directory. You can also specify a custom location using `TELUGU_OCR_LIBRARY_PATH`.
+## Project Goal
 
----
+The project is designed to bridge printed and handwritten Telugu documents with accessible digital formats.
 
-## Acknowledgements
+The main output pipeline is:
 
-- **Sarvam AI** for Telugu OCR and text-to-speech services
-- **OpenCV** for webcam capture and image handling
-- **FastAPI** for the backend API framework
-- **University of Hyderabad** for the academic project environment
+```text
+Document
+   |
+   +--> Editable Text
+   |
+   +--> Telugu Speech
+   |
+   +--> Bharati Braille
+   |
+   +--> Local Digital Archive
+```
+
+This makes the system useful for document digitization and accessibility workflows involving Telugu content.
+
+## License
+
+No license file is included in the current codebase. Add a suitable license before distributing the project publicly.
