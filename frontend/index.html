@@ -15,25 +15,39 @@
                     <button type="button" class="outline-btn" id="generatePackageBtn" onclick="generateFullPackage()">
                         Generate Package
                     </button>
-                    <button type="button" class="solid-btn" onclick="openRegModal()">Download Package (3 Files)</button>
+                    <button type="button" class="solid-btn" id="downloadPackageBtn" onclick="openRegModal()">
+                        Download Package
+                    </button>
                 </div>
             </header>
 
             <main class="workspace">
-                <!-- Column 1: Image Source & OCR -->
+                <!-- Column 1: Document Source & PDF Reader View -->
                 <section class="panel">
                     <div class="panel-header">
                         <span>1. Document Source</span>
 
-                        <div class="zoom-controls" id="zoomControls" style="display: none">
-                            <button type="button" onclick="zoomImage(25)" title="Zoom In">➕</button>
-                            <button type="button" onclick="zoomImage(-25)" title="Zoom Out">➖</button>
-                            <button type="button" onclick="resetZoom()" title="Reset Zoom">🔄</button>
+                        <div class="header-controls-group">
+                            <div class="pagination-controls" id="pdfPagination" style="display: none">
+                                <button type="button" id="prevPageBtn" onclick="changePage(-1)" title="Previous Page">
+                                    ◀
+                                </button>
+                                <span id="pageIndicator">1 / 1</span>
+                                <button type="button" id="nextPageBtn" onclick="changePage(1)" title="Next Page">
+                                    ▶
+                                </button>
+                            </div>
+
+                            <div class="zoom-controls" id="zoomControls" style="display: none">
+                                <button type="button" onclick="zoomImage(25)" title="Zoom In">➕</button>
+                                <button type="button" onclick="zoomImage(-25)" title="Zoom Out">➖</button>
+                                <button type="button" onclick="resetZoom()" title="Reset Zoom">🔄</button>
+                            </div>
                         </div>
                     </div>
 
                     <div class="image-container" id="imageContainer">
-                        <span id="placeholderText">No Image Selected</span>
+                        <span id="placeholderText">No Document Selected</span>
                         <img id="previewImg" src="" alt="Selected document" style="display: none" />
                     </div>
 
@@ -41,17 +55,12 @@
                         <input
                             type="file"
                             id="imageInput"
-                            accept="image/*"
+                            accept=".jpg,.jpeg,.png,.webp,application/pdf"
                             onchange="handleFileSelect()"
                             style="display: none" />
 
                         <div class="action-row">
-                            <button
-                                type="button"
-                                class="outline-btn"
-                                onclick="document.getElementById('imageInput').click()">
-                                Choose File
-                            </button>
+                            <button type="button" class="outline-btn" onclick="triggerChooseFile()">Choose File</button>
                             <button
                                 type="button"
                                 class="outline-btn"
@@ -64,7 +73,7 @@
                         <button type="button" class="solid-btn full-width" id="extractBtn" onclick="extractText()">
                             Extract Text
                         </button>
-                        <div id="extractLoading" class="status-text" style="display: none">Processing image...</div>
+                        <div id="extractLoading" class="status-text" style="display: none">Processing document...</div>
                     </div>
                 </section>
 
@@ -80,6 +89,7 @@
                     <textarea
                         id="textInput"
                         placeholder="Extracted Telugu text will appear here..."
+                        oninput="handleTextEditorInput()"
                         readonly></textarea>
 
                     <div class="controls-container">
